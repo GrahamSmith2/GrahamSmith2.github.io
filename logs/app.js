@@ -277,7 +277,7 @@ function renderSummary() {
   let end = 0;
   for (const t of Object.values(T)) if (t.count && (t.cols.TimeUS || t.cols.TimeMS)) end = Math.max(end, timeOf(t)[t.count - 1]);
   const total = Object.values(T).reduce((a, t) => a + t.count, 0);
-  const fmtDur = (s) => `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+  const fmtDur = (s) => { const r = Math.round(s); return `${Math.floor(r / 60)} min ${r % 60} s`; };
 
   const info = [
     ['File', esc(log.fileName)],
