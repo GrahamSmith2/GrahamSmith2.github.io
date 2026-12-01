@@ -26,7 +26,7 @@ function load(file) {
   bar.hidden = false; bar.value = 0;
   $('#dropText').textContent = `Reading ${file.name}…`;
   file.arrayBuffer().then((buf) => {
-    const worker = new Worker('parser.js');
+    const worker = new Worker('parser.js?v=6');
     worker.onmessage = (e) => {
       const m = e.data;
       if (m.progress !== undefined) { bar.value = m.progress; return; }

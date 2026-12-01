@@ -124,7 +124,7 @@ async def serve_page(path, writer):
     access" permission, which a public website needs. Files next to this script are used if
     present (a checkout of the viewer); otherwise they are fetched once from SITE.
     """
-    name = path.split('?')[0].lstrip('/') or 'index.html'
+    name = path.split('?')[0].lstrip('/') or 'index.html'   # ?v=N only defeats browser caches
     if name not in PAGE_FILES:
         body, status, ctype = b'Not found', '404 Not Found', 'text/plain'
     else:
