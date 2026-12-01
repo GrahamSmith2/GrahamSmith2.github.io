@@ -45,7 +45,9 @@
           <code>127.0.0.1</code> port <code>14551</code>, and tick write access.<br>
           <b>QGroundControl:</b> Application Settings → MAVLink → enable MAVLink forwarding to <code>127.0.0.1:14551</code>.<br>
           <b>MAVProxy:</b> add <code>--out udp:127.0.0.1:14551</code>.</li>
-        <li>Click <b>Connect to Mission Planner</b>.</li>
+        <li>Click <b>Connect to Mission Planner</b>. The first time, Chrome asks whether this site may access apps
+          on your device: choose <b>Allow</b>. Or open <a href="http://127.0.0.1:14552/">http://127.0.0.1:14552/</a>,
+          the same viewer served by the bridge, which needs no permission.</li>
       </ol>
       <p>If Mission Planner only offers to listen (a TCP or UDP <i>host</i>), run
         <code>python mavlink_bridge.py --tcp 127.0.0.1:14550</code> or <code>--udp-connect 127.0.0.1:14550</code> instead.

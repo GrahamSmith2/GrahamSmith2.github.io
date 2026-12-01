@@ -374,10 +374,31 @@ function connectBridge() {
       close: async () => ws.close() });
   };
   ws.onmessage = (e) => live && live.parser.push(new Uint8Array(e.data));
+  $('#error').hidden = true;
   ws.onclose = () => {
     if (opened) { if (live && live.connected) stopLive('Bridge closed the connection'); }
-    else alert(`Could not reach the bridge at ${url}.\nIs mavlink_bridge.py running? See “How to connect live”.`);
+    else bridgeFailed(url);
   };
+}
+
+// Chrome asks before a public site may reach programs on this computer ("local network access").
+// When that is refused, say so; the page the bridge serves itself never needs the permission.
+async function bridgeFailed(url) {
+  let blocked = false;
+  if (location.protocol === 'https:') {
+    for (const name of ['local-network-access', 'loopback-network']) {
+      try { if ((await navigator.permissions.query({ name })).state === 'denied') blocked = true; } catch (e) { /* unknown permission */ }
+    }
+  }
+  const local = url.replace(/^ws:/, 'http:').replace(/\/?$/, '/');
+  const e = $('#error');
+  e.innerHTML = blocked
+    ? `Your browser is blocking this site from reaching the bridge on your computer. Either open
+       <a href="${esc(local)}">${esc(local)}</a> (the same viewer, served by the bridge), or allow it: click the
+       icon left of the address bar, then Site settings, and allow access to apps on this device.`
+    : `Could not reach the bridge at ${esc(url)}. Is <code>mavlink_bridge.py</code> running? If it is, open
+       <a href="${esc(local)}">${esc(local)}</a> instead. See <a href="#help" onclick="$('#help').open = true; return false;">how to connect live</a>.`;
+  e.hidden = false;
 }
 
 function saveTlog() {
@@ -389,6 +410,10 @@ function saveTlog() {
 }
 
 $('#btnBridge').onclick = connectBridge;
+// Served by the bridge itself (http://127.0.0.1:<port>/): talk to that same bridge.
+if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === '14552') {
+  $('#bridgeUrl').value = `ws://${location.host}`;
+}
 $('#btnDisconnect').onclick = () => stopLive();
 $('#btnTlog').onclick = saveTlog;
 $('#btnShowLive').onclick = () => { $('#results').hidden = true; $('#live').hidden = false; $('#btnShowLive').hidden = true; scheduleFit(); };

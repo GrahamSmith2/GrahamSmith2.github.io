@@ -12,7 +12,9 @@ Mission Planner: Ctrl+F > Mirror Stream > UDP to 127.0.0.1:14551, with write acc
 QGroundControl: Application Settings > MAVLink > MAVLink forwarding to 127.0.0.1:14551.
 MAVProxy:       --out udp:127.0.0.1:14551
 
-Then open the viewer and click "Connect to Mission Planner" (ws://127.0.0.1:14552).
+Then open http://127.0.0.1:14552/ (the viewer, served by this script) and click
+"Connect to Mission Planner". The public site works too once the browser allows it to reach
+apps on this computer.
 Standard library only. The WebSocket accepts only the origins in ALLOWED, so other websites
 you visit cannot read the telemetry or send commands to the vehicle.
 """
@@ -24,8 +26,15 @@ import re
 import socket
 import struct
 import sys
+import urllib.request
+from pathlib import Path
 
-ALLOWED = [r'https://grahamsmith2\.github\.io', r'http://(localhost|127\.0\.0\.1)(:\d+)?', r'null']
+# No 'null' origin: any website can produce it from a sandboxed iframe.
+ALLOWED = [r'https://grahamsmith2\.github\.io', r'http://(localhost|127\.0\.0\.1)(:\d+)?']
+SITE = 'https://grahamsmith2.github.io/logs/'   # where the viewer's files come from
+PAGE_FILES = {'index.html': 'text/html', 'app.js': 'text/javascript', 'live.js': 'text/javascript',
+              'parser.js': 'text/javascript', 'mavlink_defs.js': 'text/javascript', 'style.css': 'text/css'}
+page_cache = {}
 WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 clients = set()          # open WebSocket writers
 to_gcs = None            # function that sends bytes back to the ground station
@@ -75,9 +84,7 @@ async def handle_ws(reader, writer):
     origin = headers.get('origin', '')
     key = headers.get('sec-websocket-key')
     if not key or 'websocket' not in headers.get('upgrade', '').lower():
-        writer.write(b'HTTP/1.1 400 Bad Request\r\n\r\nThis is the MAVLink bridge: open the log viewer and click Connect to bridge.\r\n')
-        await writer.drain()
-        writer.close()
+        await serve_page(request.split(' ')[1] if ' ' in request else '/', writer)
         return
     if not any(re.fullmatch(p, origin) for p in ALLOWED):
         log(f'Refused a connection from {origin or "an unknown page"} (not an allowed origin)')
@@ -108,6 +115,33 @@ async def handle_ws(reader, writer):
         clients.discard(writer)
         writer.close()
         log('Viewer disconnected')
+
+
+async def serve_page(path, writer):
+    """Serve the viewer at http://127.0.0.1:<ws-port>/.
+
+    A page from your own computer may talk to the bridge without the browser's "local network
+    access" permission, which a public website needs. Files next to this script are used if
+    present (a checkout of the viewer); otherwise they are fetched once from SITE.
+    """
+    name = path.split('?')[0].lstrip('/') or 'index.html'
+    if name not in PAGE_FILES:
+        body, status, ctype = b'Not found', '404 Not Found', 'text/plain'
+    else:
+        if name not in page_cache:
+            local = Path(__file__).resolve().parent / name
+            try:
+                page_cache[name] = local.read_bytes() if local.is_file() else \
+                    await asyncio.to_thread(lambda: urllib.request.urlopen(SITE + name, timeout=15).read())
+            except OSError as e:
+                log(f'Could not get {name} from {SITE}: {e}')
+        body = page_cache.get(name)
+        status, ctype = ('200 OK', PAGE_FILES[name]) if body else ('502 Bad Gateway', 'text/plain')
+        body = body or b'The viewer could not be downloaded; check the internet connection.'
+    writer.write((f'HTTP/1.1 {status}\r\nContent-Type: {ctype}; charset=utf-8\r\n'
+                  f'Content-Length: {len(body)}\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n').encode() + body)
+    await writer.drain()
+    writer.close()
 
 
 def to_viewers(data):
@@ -205,7 +239,7 @@ async def main():
 
     loop = asyncio.get_running_loop()
     await asyncio.start_server(handle_ws, '127.0.0.1', args.ws_port)
-    log(f'Viewer: click "Connect to Mission Planner" (ws://127.0.0.1:{args.ws_port})')
+    log(f'Viewer: open http://127.0.0.1:{args.ws_port}/ and click "Connect to Mission Planner"')
     if args.tcp:
         asyncio.ensure_future(run_tcp(*hostport(args.tcp)))
     elif args.udp_connect:
