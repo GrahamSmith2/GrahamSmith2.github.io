@@ -25,7 +25,8 @@
 
   <div id="results" hidden>
     <nav class="tabs" id="tabs">
-      <button data-tab="summary" class="active">Summary</button>
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="summary">Summary</button>
       <button data-tab="motors">Motors &amp; servos</button>
       <button data-tab="rc">RC input</button>
       <button data-tab="imu">IMU</button>
@@ -33,27 +34,31 @@
       <button data-tab="explore">All data</button>
     </nav>
 
-    <section data-panel="summary">
+    <section data-panel="overview">
+      <div id="overviewCharts" class="charts overview"></div>
+    </section>
+
+    <section data-panel="summary" hidden>
       <div id="summary" class="grid"></div>
     </section>
 
     <section data-panel="motors" hidden>
       <div class="controls" id="outputMap"></div>
       <p class="hint" id="outputHint"></p>
-      <div id="motorCharts"></div>
+      <div id="motorCharts" class="charts"></div>
     </section>
 
     <section data-panel="rc" hidden>
-      <div id="rcCharts"></div>
+      <div id="rcCharts" class="charts"></div>
     </section>
 
     <section data-panel="imu" hidden>
       <div class="controls"><label>IMU <select id="imuSel"></select></label></div>
-      <div id="imuCharts"></div>
+      <div id="imuCharts" class="charts"></div>
     </section>
 
     <section data-panel="temps" hidden>
-      <div id="tempCharts"></div>
+      <div id="tempCharts" class="charts"></div>
     </section>
 
     <section data-panel="explore" hidden>
@@ -61,7 +66,7 @@
         <label>Message <select id="msgSel"></select></label>
         <span id="fieldBoxes" class="fields"></span>
       </div>
-      <div id="exploreCharts"></div>
+      <div id="exploreCharts" class="charts"></div>
     </section>
   </div>
 </main>

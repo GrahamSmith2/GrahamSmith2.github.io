@@ -8,45 +8,61 @@
   .u-legend, .u-axis { color: var(--ink); }
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--bg); color: var(--ink); }
-header, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-header { padding-top: 28px; }
-h1 { margin: 0 0 4px; font-size: 26px; }
-.sub { margin: 0 0 20px; color: var(--muted); }
-footer { color: var(--muted); font-size: 13px; padding: 32px 20px; }
+header, main, footer { max-width: 1680px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+h1 { margin: 0; font-size: 20px; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; padding: 16px; }
 code { font-size: 0.92em; }
 
-.drop { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px;
+.drop { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px; margin-top: 12px;
   border: 2px dashed var(--line); border-radius: 10px; background: var(--card); cursor: pointer;
   text-align: center; }
+.drop.loaded { flex-direction: row; justify-content: center; padding: 6px 12px; border-width: 1px; font-size: 13px; }
 .drop.over { border-color: var(--accent); }
 .drop input { display: none; }
 .drop progress { width: 280px; }
 .error { color: var(--err); }
 
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 22px 0 16px; border-bottom: 1px solid var(--line); }
-.tabs button { border: 0; background: none; color: var(--muted); font: inherit; padding: 8px 14px;
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px 0 10px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: none; color: var(--muted); font: inherit; padding: 6px 12px;
   border-bottom: 2px solid transparent; cursor: pointer; }
 .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
 
-.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 6px; font-size: 13px; }
 .controls label { display: inline-flex; gap: 6px; align-items: center; }
-select { font: inherit; padding: 3px 6px; background: var(--card); color: var(--ink);
+select { font: inherit; padding: 2px 4px; background: var(--card); color: var(--ink);
   border: 1px solid var(--line); border-radius: 6px; }
 .fields { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-  padding: 14px 16px; margin-bottom: 16px; }
-.card h3 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
-.card h3 button { font: inherit; font-size: 12px; font-weight: 400; color: var(--accent); background: none;
-  border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+/* Charts: two columns on a laptop or larger, one on narrow screens. */
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#exploreCharts { grid-template-columns: minmax(0, 1fr); }
+.charts.overview { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 1100px) { .charts.overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 12px 4px; margin-bottom: 16px; min-width: 0; }
+.charts .card { margin: 0; }
+.card h3 { margin: 0 0 2px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+.card h3 button { font: inherit; font-size: 11px; font-weight: 400; color: var(--accent); background: none;
+  border: 1px solid var(--line); border-radius: 6px; padding: 0 7px; cursor: pointer; }
 .empty { color: var(--muted); }
+.u-legend { font-size: 12px; }
+.u-legend .u-series > * { padding: 1px 2px; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
 .grid .card { margin: 0; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-td, th { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td, th { text-align: left; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 500; }
-.scroll { max-height: 320px; overflow: auto; }
+.scroll { max-height: 260px; overflow: auto; }
+
+/* Compact legends: the time readout repeats on every chart, so show it on none. */
+.u-legend .u-series:first-child { display: none; }
+.u-legend .u-series { margin: 0 2px; }
+.drop.loaded { margin-top: 6px; padding: 3px 12px; }

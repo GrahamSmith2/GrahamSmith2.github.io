@@ -35,6 +35,7 @@ function load(file) {
       if (m.error) return fail(`Could not read this log: ${m.error}`);
       if (!Object.keys(m.tables).length) return fail('No ArduPilot DataFlash records found. Is this a .bin log?');
       $('#dropText').innerHTML = `<strong>${esc(file.name)}</strong> loaded. Choose another log to replace it.`;
+      drop.classList.add('loaded');
       show(m.tables, file);
     };
     worker.postMessage(buf, [buf]);
@@ -70,6 +71,7 @@ function show(tables, file) {
   renderSummary();
   buildOutputMap();
   renderOutputs();
+  renderOverview();
   renderRC();
   buildImuSelect();
   renderImu();
@@ -219,12 +221,12 @@ function chart(container, title, unit, list) {
   h.appendChild(btn);
 
   const opts = {
-    width: card.clientWidth - 32, height: 260,
+    width: Math.max(200, card.clientWidth - 24), height: 200,
     cursor: { sync: { key: SYNC.key }, drag: { x: true, y: false } },
     scales: { x: { time: false } },
     axes: [
-      { label: 'Time (s)', stroke: getComputedStyle(document.body).color },
-      { label: unit, stroke: getComputedStyle(document.body).color, size: 60 },
+      { stroke: getComputedStyle(document.body).color, size: 30 },
+      { label: unit, stroke: getComputedStyle(document.body).color, size: 52, labelSize: 18 },
     ],
     series: [{ label: 't (s)', value: (u, v) => (v == null ? '–' : v.toFixed(2)) },
       ...ordered.map((s, i) => ({ label: s.label, stroke: COLORS[i % COLORS.length], width: 1.25,
@@ -236,6 +238,35 @@ function chart(container, title, unit, list) {
   const u = new uPlot(opts, data, div);
   u._card = card;
   charts.push(u);
+  scheduleFit();
+}
+
+// Size the visible tab's charts so the whole tab fits the window without
+// scrolling (two columns on a laptop), down to a minimum readable height.
+const MIN_PLOT = 90, BOTTOM_GAP = 8;
+let fitPending = false;
+function scheduleFit() {
+  if (fitPending) return;
+  fitPending = true;
+  setTimeout(() => { fitPending = false; fitCharts(); }, 0);
+}
+
+function fitCharts() {
+  const box = document.querySelector('[data-panel]:not([hidden]) .charts');
+  if (!box) return;
+  const list = charts.filter((u) => box.contains(u.root));
+  if (!list.length) return;
+  const cols = getComputedStyle(box).gridTemplateColumns.split(' ').length;
+  const rows = Math.ceil(box.children.length / cols);
+  const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+  const top = box.getBoundingClientRect().top + window.scrollY;
+  const perRow = (window.innerHeight - top - BOTTOM_GAP - gap * (rows - 1)) / rows;
+  for (const u of list) {
+    const width = Math.max(200, u._card.clientWidth - 24);
+    u.setSize({ width, height: u.height });             // width first: the legend may rewrap
+    const chrome = u._card.offsetHeight - u.height;      // title, legend, padding
+    u.setSize({ width, height: Math.max(MIN_PLOT, Math.floor(perRow - chrome)) });
+  }
 }
 
 function clearCharts(container) {
@@ -255,19 +286,17 @@ function downloadCsv(title, header, data) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-window.addEventListener('resize', () => {
-  for (const u of charts) if (u._card.offsetParent) u.setSize({ width: u._card.clientWidth - 32, height: 260 });
-});
+window.addEventListener('resize', scheduleFit);
 
 // ---------- tabs ----------
 
-let currentTab = 'summary';
+let currentTab = 'overview';
 $('#tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) selectTab(e.target.dataset.tab); });
 function selectTab(name) {
   currentTab = name;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
-  window.dispatchEvent(new Event('resize'));   // charts drawn while hidden need their width
+  fitCharts();   // charts drawn while hidden need their size
 }
 
 // ---------- summary ----------
@@ -343,7 +372,7 @@ function buildOutputMap() {
     sel.innerHTML = '<option value="">—</option>' + nums.map((ch) =>
       `<option value="${ch}">C${ch}${fn(ch) !== undefined ? ` (fn ${fn(ch)})` : ''}</option>`).join('');
     sel.value = pick[k] ?? '';
-    sel.onchange = renderOutputs;
+    sel.onchange = () => { renderOutputs(); renderOverview(); };
     const lab = document.createElement('label');
     lab.append(`${slot} `, sel);
     box.appendChild(lab);
@@ -370,6 +399,43 @@ function renderOutputs() {
     const cur = escs.map((e) => series(e.table, 'Curr', `ESC ${e.id + 1}`)).filter(hasData);
     if (cur.length) chart(box, 'Motor current (ESC telemetry)', 'A', cur);
   }
+}
+
+// ---------- overview: every key chart on one screen ----------
+
+function renderOverview() {
+  const box = $('#overviewCharts');
+  clearCharts(box);
+  const T = log.tables;
+  const p = log.params;
+
+  // Motors and servos, from the same channel picks as the Motors & servos tab.
+  const chans = outputChannels();
+  const picks = [...$('#outputMap').querySelectorAll('select')].map((s) => s.value && +s.value);
+  const out = (k, label) => { const c = picks[k] && chans[picks[k]]; return c && series(c.table, c.field, label); };
+  chart(box, 'Motors', 'PWM (µs)', [0, 1, 2, 3].map((k) => out(k, `M${k + 1}`)));
+  chart(box, 'Servos', 'PWM (µs)', [4, 5].map((k) => out(k, `S${k - 3} (C${picks[k]})`)));
+
+  const sticks = [['Roll', p.RCMAP_ROLL ?? 1], ['Pitch', p.RCMAP_PITCH ?? 2], ['Thr', p.RCMAP_THROTTLE ?? 3], ['Yaw', p.RCMAP_YAW ?? 4]];
+  chart(box, 'RC input', 'PWM (µs)', T.RCIN ? sticks.map(([name, ch]) => series(T.RCIN, `C${ch}`, name)) : []);
+
+  const imu = instances('IMU', ['IMU2', 'IMU3'])[0];
+  chart(box, 'Gyro (IMU 0)', 'rad/s', imu ? ['GyrX', 'GyrY', 'GyrZ'].map((f) => series(imu.table, f, f.slice(3))) : []);
+  chart(box, 'Accel (IMU 0)', 'm/s²', imu ? ['AccX', 'AccY', 'AccZ'].map((f) => series(imu.table, f, f.slice(3))) : []);
+  const vibe = instances('VIBE')[0];
+  chart(box, 'Vibration', 'm/s²', vibe ? ['VibeX', 'VibeY', 'VibeZ'].map((f) => series(vibe.table, f, f.slice(4))) : []);
+
+  const escs = instances('ESC');
+  if (escs.length) chart(box, 'Motor RPM', 'RPM', escs.map((e) => series(e.table, 'RPM', `M${e.id + 1}`)));
+
+  const tempField = (t) => ['T', 'Temp', 'TempC'].find((f) => t.cols[f] instanceof Float64Array);
+  const temps = [];
+  instances('IMU', ['IMU2', 'IMU3']).forEach((m, k) => { const f = tempField(m.table); if (f) temps.push(series(m.table, f, `IMU${k}`)); });
+  instances('BARO', ['BAR2', 'BAR3']).forEach((m, k) => { const f = tempField(m.table); if (f) temps.push(series(m.table, f, `Baro${k}`)); });
+  temps.push(series(T.POWR, 'MTemp', 'MCU'), series(T.MCU, 'MTemp', 'MCU'));
+  chart(box, 'Temperatures', '°C', temps.filter(hasData));
+  const escT = escs.map((e) => series(e.table, 'Temp', `ESC${e.id + 1}`)).filter(hasData);
+  if (escT.length) chart(box, 'ESC temperatures', '°C', escT);
 }
 
 // ---------- RC input ----------
