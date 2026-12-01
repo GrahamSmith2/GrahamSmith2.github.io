@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ArduPilot Log Viewer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ArduPilot Log Viewer</h1>
+  <p class="sub">Drop a DataFlash <code>.bin</code> log to see motors, servos, RC input, IMU and temperatures.
+    The file is read in your browser and never uploaded.</p>
+</header>
+
+<main>
+  <label id="drop" class="drop">
+    <input id="file" type="file" accept=".bin,.BIN">
+    <span id="dropText"><strong>Choose a .bin log</strong> or drop it here</span>
+    <progress id="progress" max="1" value="0" hidden></progress>
+  </label>
+  <p id="error" class="error" hidden></p>
+
+  <div id="results" hidden>
+    <nav class="tabs" id="tabs">
+      <button data-tab="summary" class="active">Summary</button>
+      <button data-tab="motors">Motors &amp; servos</button>
+      <button data-tab="rc">RC input</button>
+      <button data-tab="imu">IMU</button>
+      <button data-tab="temps">Temperatures</button>
+      <button data-tab="explore">All data</button>
+    </nav>
+
+    <section data-panel="summary">
+      <div id="summary" class="grid"></div>
+    </section>
+
+    <section data-panel="motors" hidden>
+      <div class="controls" id="outputMap"></div>
+      <p class="hint" id="outputHint"></p>
+      <div id="motorCharts"></div>
+    </section>
+
+    <section data-panel="rc" hidden>
+      <div id="rcCharts"></div>
+    </section>
+
+    <section data-panel="imu" hidden>
+      <div class="controls"><label>IMU <select id="imuSel"></select></label></div>
+      <div id="imuCharts"></div>
+    </section>
+
+    <section data-panel="temps" hidden>
+      <div id="tempCharts"></div>
+    </section>
+
+    <section data-panel="explore" hidden>
+      <div class="controls">
+        <label>Message <select id="msgSel"></select></label>
+        <span id="fieldBoxes" class="fields"></span>
+      </div>
+      <div id="exploreCharts"></div>
+    </section>
+  </div>
+</main>
+
+<footer>Reads ArduPilot DataFlash logs entirely client-side. Charts by uPlot.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
