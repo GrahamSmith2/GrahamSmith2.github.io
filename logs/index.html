@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>ArduPilot Log Viewer</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header>
@@ -29,31 +29,62 @@
       <button id="btnShowLive" hidden>Show live</button>
       <button id="btnTlog" hidden title="Everything received so far, as a telemetry log">Save .tlog</button>
       <label class="win">Last <select id="liveWindow"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">120 s</option></select></label>
-      <a href="#help" id="helpLink">How to connect live</a>
+      <a href="#help" id="helpLink">Live setup guide</a>
     </div>
   </div>
   <p id="error" class="error" hidden></p>
 
-  <details id="help">
-    <summary>How to connect live</summary>
-    <div class="help">
-      <h4>Live telemetry alongside Mission Planner, QGroundControl or MAVProxy</h4>
-      <p>Your ground station stays connected to the vehicle as usual and forwards a copy of the telemetry to <code>mavlink_bridge.py</code> (Python 3, nothing to install), which passes it to this page:</p>
-      <ol>
-        <li>Download <a href="mavlink_bridge.py" download>mavlink_bridge.py</a> and run <code>python mavlink_bridge.py</code>.</li>
-        <li><b>Mission Planner:</b> press <kbd>Ctrl</kbd>+<kbd>F</kbd>, click <b>Mirror Stream</b>, choose UDP to
-          <code>127.0.0.1</code> port <code>14551</code>, and tick write access.<br>
-          <b>QGroundControl:</b> Application Settings → MAVLink → enable MAVLink forwarding to <code>127.0.0.1:14551</code>.<br>
-          <b>MAVProxy:</b> add <code>--out udp:127.0.0.1:14551</code>.</li>
-        <li>Click <b>Connect to Mission Planner</b>. The first time, Chrome asks whether this site may access apps
-          on your device: choose <b>Allow</b>. Or open <a href="http://127.0.0.1:14552/">http://127.0.0.1:14552/</a>,
-          the same viewer served by the bridge, which needs no permission.</li>
-      </ol>
-      <p>If Mission Planner only offers to listen (a TCP or UDP <i>host</i>), run
-        <code>python mavlink_bridge.py --tcp 127.0.0.1:14550</code> or <code>--udp-connect 127.0.0.1:14550</code> instead.
-        The bridge only accepts this site and pages on your own computer.</p>
+  <section id="help" class="guide">
+    <div class="guide-head">
+      <h2>Live telemetry alongside Mission Planner</h2>
+      <a class="dl" href="mavlink_bridge.py" download>Download mavlink_bridge.py</a>
+      <span class="muted">One Python 3 file, nothing else to install. Mission Planner keeps the vehicle link;
+        the bridge passes a copy of the telemetry to this dashboard.</span>
     </div>
-  </details>
+    <ol class="steps">
+      <li>
+        <h3>Get Python 3</h3>
+        <p>If <code>python --version</code> in a terminal prints 3.x, skip this. Otherwise install it from
+          <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>; on Windows tick
+          <b>Add python.exe to PATH</b> in the installer.</p>
+      </li>
+      <li>
+        <h3>Start the bridge</h3>
+        <p>Open a terminal in the folder you saved it to and run:</p>
+        <pre>cd Downloads
+python mavlink_bridge.py</pre>
+        <p>Leave that window open while you fly. Ctrl+C stops it.</p>
+      </li>
+      <li>
+        <h3>Forward telemetry from your ground station</h3>
+        <p><b>Mission Planner:</b> connect to the vehicle as usual, press <kbd>Ctrl</kbd>+<kbd>F</kbd>, click
+          <b>Mirror Stream</b>, choose UDP to <code>127.0.0.1</code> port <code>14551</code>, and tick write access.</p>
+        <p><b>QGroundControl:</b> Application Settings → MAVLink → MAVLink forwarding to <code>127.0.0.1:14551</code>.<br>
+          <b>MAVProxy:</b> add <code>--out udp:127.0.0.1:14551</code>.</p>
+      </li>
+      <li>
+        <h3>Open the live dashboard</h3>
+        <p>Go to <a href="http://127.0.0.1:14552/">http://127.0.0.1:14552/</a> (the bridge serves this same viewer) and
+          click <b>Connect to Mission Planner</b>.</p>
+        <p class="muted">The button on this page works too: the first time, Chrome asks whether this site may access
+          apps on your device; choose Allow.</p>
+      </li>
+    </ol>
+    <details class="trouble">
+      <summary>Troubleshooting</summary>
+      <ul>
+        <li><b>Telemetry radio:</b> nothing changes. Mission Planner connects to the radio's COM port (usually 57600 baud)
+          and mirrors it as above; charts update less often than over USB.</li>
+        <li><b>Mission Planner only offers to listen</b> (a TCP or UDP <i>host</i>): run
+          <code>python mavlink_bridge.py --tcp 127.0.0.1:14550</code> or <code>--udp-connect 127.0.0.1:14550</code>.</li>
+        <li><b>"Could not start … another bridge running":</b> close the other terminal running the bridge.</li>
+        <li><b>Connected, but waiting for a heartbeat:</b> the mirror stream isn't reaching the bridge; check the port is 14551.
+          The bridge prints the packet rate every 10 seconds.</li>
+        <li><b>Safety:</b> the bridge listens only on this computer and only accepts this site, so other websites
+          can't read your telemetry or send commands to the vehicle. It only asks the vehicle for data.</li>
+      </ul>
+    </details>
+  </section>
 
   <section id="live" hidden>
     <div id="liveStatus" class="status"></div>
@@ -111,8 +142,8 @@
 <footer>Reads ArduPilot DataFlash logs and live MAVLink entirely client-side. Charts by uPlot.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
-<script src="app.js?v=6"></script>
-<script src="mavlink_defs.js?v=6"></script>
-<script src="live.js?v=6"></script>
+<script src="app.js?v=8"></script>
+<script src="mavlink_defs.js?v=8"></script>
+<script src="live.js?v=8"></script>
 </body>
 </html>

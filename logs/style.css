@@ -86,8 +86,23 @@ th { color: var(--muted); font-weight: 500; }
 .status .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #999; }
 .status .dot.on { background: #2e9e44; } .status .dot.wait { background: #e0a100; } .status .dot.off { background: #c0392b; }
 .status .armed { color: #c0392b; } .status .warn { color: var(--err); } .status .muted { color: var(--muted); }
-details#help { margin: 6px 0; font-size: 13px; }
-details#help summary { display: none; }
-details#help[open] { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; }
-details#help h4 { margin: 10px 0 4px; font-size: 13px; }
-details#help p, details#help ol { margin: 4px 0 8px; }
+/* Live setup guide, shown until a log or live session is open. */
+.guide { margin: 10px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 13px; }
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.guide h2 { margin: 0; font-size: 16px; }
+.guide .dl { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+  padding: 6px 14px; border-radius: 6px; }
+.guide .dl::before { content: "↓  "; }
+.guide .muted { color: var(--muted); }
+.guide .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+  list-style: none; counter-reset: step; padding: 0; margin: 14px 0 6px; }
+.guide .steps li { counter-increment: step; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.guide .steps h3 { margin: 0 0 6px; font-size: 14px; }
+.guide .steps h3::before { content: counter(step); display: inline-block; width: 20px; height: 20px; margin-right: 8px;
+  border-radius: 50%; background: var(--accent); color: #fff; text-align: center; font-size: 12px; line-height: 20px; }
+.guide p { margin: 4px 0 6px; }
+.guide pre { margin: 4px 0; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+.guide a { color: var(--accent); }
+.guide .trouble summary { cursor: pointer; color: var(--muted); margin-top: 4px; }
+.guide .trouble ul { margin: 6px 0 2px; padding-left: 18px; }
+.guide .trouble li { margin-bottom: 4px; }

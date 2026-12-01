@@ -145,6 +145,7 @@ function startLive(link) {
   live.parser = new MavParser(onLiveFrame);
   $('#results').hidden = true;
   $('#live').hidden = false;
+  $('#help').hidden = true;
   clearCharts($('#liveCharts'));
   drop.classList.add('loaded');
   setLiveButtons(true);
@@ -397,7 +398,7 @@ async function bridgeFailed(url) {
        <a href="${esc(local)}">${esc(local)}</a> (the same viewer, served by the bridge), or allow it: click the
        icon left of the address bar, then Site settings, and allow access to apps on this device.`
     : `Could not reach the bridge at ${esc(url)}. Is <code>mavlink_bridge.py</code> running? If it is, open
-       <a href="${esc(local)}">${esc(local)}</a> instead. See <a href="#help" onclick="$('#help').open = true; return false;">how to connect live</a>.`;
+       <a href="${esc(local)}">${esc(local)}</a> instead. See the <a href="#help" onclick="$('#help').hidden = false; return false;">live setup guide</a>.`;
   e.hidden = false;
 }
 
@@ -417,4 +418,4 @@ if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(location.
 $('#btnDisconnect').onclick = () => stopLive();
 $('#btnTlog').onclick = saveTlog;
 $('#btnShowLive').onclick = () => { $('#results').hidden = true; $('#live').hidden = false; $('#btnShowLive').hidden = true; scheduleFit(); };
-$('#helpLink').onclick = (e) => { e.preventDefault(); const d = $('#help'); d.open = !d.open; scheduleFit(); };
+$('#helpLink').onclick = (e) => { e.preventDefault(); const d = $('#help'); d.hidden = !d.hidden; if (!d.hidden) d.scrollIntoView({ behavior: 'smooth' }); scheduleFit(); };
