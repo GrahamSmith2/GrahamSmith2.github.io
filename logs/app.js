@@ -68,6 +68,8 @@ function show(tables, file) {
   log.modes = modeChanges();
 
   $('#results').hidden = false;
+  $('#live').hidden = true;
+  $('#btnShowLive').hidden = !(typeof live !== 'undefined' && live);
   renderSummary();
   buildOutputMap();
   renderOutputs();
@@ -252,7 +254,7 @@ function scheduleFit() {
 }
 
 function fitCharts() {
-  const box = document.querySelector('[data-panel]:not([hidden]) .charts');
+  const box = [...document.querySelectorAll('.charts')].find((el) => el.offsetParent !== null);   // the visible grid
   if (!box) return;
   const list = charts.filter((u) => box.contains(u.root));
   if (!list.length) return;

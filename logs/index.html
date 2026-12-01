@@ -11,17 +11,52 @@
 <body>
 <header>
   <h1>ArduPilot Log Viewer</h1>
-  <p class="sub">Drop a DataFlash <code>.bin</code> log to see motors, servos, RC input, IMU and temperatures.
-    The file is read in your browser and never uploaded.</p>
+  <p class="sub">Open a DataFlash <code>.bin</code> log, or watch live alongside Mission Planner. Everything stays in your browser.</p>
 </header>
 
 <main>
-  <label id="drop" class="drop">
-    <input id="file" type="file" accept=".bin,.BIN">
-    <span id="dropText"><strong>Choose a .bin log</strong> or drop it here</span>
-    <progress id="progress" max="1" value="0" hidden></progress>
-  </label>
+  <div class="sources">
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept=".bin,.BIN">
+      <span id="dropText"><strong>Choose a .bin log</strong> or drop it here</span>
+      <progress id="progress" max="1" value="0" hidden></progress>
+    </label>
+    <div class="livebar">
+      <strong>Live</strong>
+      <button id="btnBridge" class="primary">Connect to Mission Planner</button>
+      <input id="bridgeUrl" value="ws://127.0.0.1:14552" size="19" title="mavlink_bridge.py address">
+      <button id="btnDisconnect" hidden>Disconnect</button>
+      <button id="btnShowLive" hidden>Show live</button>
+      <button id="btnTlog" hidden title="Everything received so far, as a telemetry log">Save .tlog</button>
+      <label class="win">Last <select id="liveWindow"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">120 s</option></select></label>
+      <a href="#help" id="helpLink">How to connect live</a>
+    </div>
+  </div>
   <p id="error" class="error" hidden></p>
+
+  <details id="help">
+    <summary>How to connect live</summary>
+    <div class="help">
+      <h4>Live telemetry alongside Mission Planner, QGroundControl or MAVProxy</h4>
+      <p>Your ground station stays connected to the vehicle as usual and forwards a copy of the telemetry to <code>mavlink_bridge.py</code> (Python 3, nothing to install), which passes it to this page:</p>
+      <ol>
+        <li>Download <a href="mavlink_bridge.py" download>mavlink_bridge.py</a> and run <code>python mavlink_bridge.py</code>.</li>
+        <li><b>Mission Planner:</b> press <kbd>Ctrl</kbd>+<kbd>F</kbd>, click <b>Mirror Stream</b>, choose UDP to
+          <code>127.0.0.1</code> port <code>14551</code>, and tick write access.<br>
+          <b>QGroundControl:</b> Application Settings → MAVLink → enable MAVLink forwarding to <code>127.0.0.1:14551</code>.<br>
+          <b>MAVProxy:</b> add <code>--out udp:127.0.0.1:14551</code>.</li>
+        <li>Click <b>Connect to Mission Planner</b>.</li>
+      </ol>
+      <p>If Mission Planner only offers to listen (a TCP or UDP <i>host</i>), run
+        <code>python mavlink_bridge.py --tcp 127.0.0.1:14550</code> or <code>--udp-connect 127.0.0.1:14550</code> instead.
+        The bridge only accepts this site and pages on your own computer.</p>
+    </div>
+  </details>
+
+  <section id="live" hidden>
+    <div id="liveStatus" class="status"></div>
+    <div id="liveCharts" class="charts overview"></div>
+  </section>
 
   <div id="results" hidden>
     <nav class="tabs" id="tabs">
@@ -71,9 +106,11 @@
   </div>
 </main>
 
-<footer>Reads ArduPilot DataFlash logs entirely client-side. Charts by uPlot.</footer>
+<footer>Reads ArduPilot DataFlash logs and live MAVLink entirely client-side. Charts by uPlot.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 <script src="app.js"></script>
+<script src="mavlink_defs.js"></script>
+<script src="live.js"></script>
 </body>
 </html>
