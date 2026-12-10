@@ -82,36 +82,7 @@
 <section id="projects" class="section">
   <h2>Projects</h2>
 
-  <p class="project-group-label">Research Project</p>
-  <article class="project project-full skyweaver">
-    <div class="project-text">
-      <h3>Skyweaver &mdash; Tethered Twin-Aircraft Heavy Lift</h3>
-      <p class="project-tag">MATLAB &middot; 6-DOF Simulation &middot; Guidance &amp; Control</p>
-      <p>
-        Skyweaver is a heavy-lift concept in which two tethered fixed-wing aircraft orbit a
-        shared payload, acting as one large, lightly-loaded rotor &mdash; targeting the 4:1
-        payload-to-weight goal from DARPA's 2026 Lift Challenge that no entrant met. I built a
-        nonlinear 6-DOF MATLAB simulation of the full system, using NASA FASER's real
-        wind-tunnel-measured airframe data, then designed and compared a cascaded PID autopilot
-        against a rotating-frame LQR. Result: sizing the tether length to each payload, rather
-        than flying a fixed rope, extends the usable envelope from a ~25&ndash;30 kg trim-limited
-        cutoff out to 45 kg, with the LQR holding control surfaces near-unsaturated across most
-        of that range while the PID saturates up to 90% at the top end.
-      </p>
-    </div>
-    <div class="project-media skyweaver-media">
-      <figure>
-        <video src="assets/video/mission_450_C1.mp4" autoplay muted loop playsinline controls></video>
-        <figcaption>Full mission &mdash; takeoff, 450 m transit and landing.</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/img/skyweaver-envelope.png" alt="Speed-versus-payload envelope for the PID and LQR controllers with fixed vs. sized rope length, plus control-surface authority margin and airframe-to-system speed ratio">
-        <figcaption>Fixed-rope vs. sized-rope envelope for both controllers, out to 45 kg. Sizing the tether to the payload removes the old trim cutoff near 28 kg; the LQR keeps control-surface saturation near zero across most of the range where the PID does not.</figcaption>
-      </figure>
-    </div>
-  </article>
-
-  <p class="project-group-label project-group-label-spaced">Autonomy Project &middot; Princeton Electric Speedboating Team</p>
+  <p class="project-group-label">Autonomy Project &middot; Princeton Electric Speedboating Team</p>
   <article class="project project-full">
     <div class="project-text">
       <h3>Osprey &mdash; Autonomous USV Rudder Sizing &amp; Control</h3>
@@ -207,6 +178,35 @@
       <img src="assets/img/xfoil-naca3410.png" alt="XFoil pressure-coefficient sweep for a NACA 3410 foil section">
       <img src="assets/img/simscale-foil.png" alt="SimScale streamline simulation of the NACA 3410 foil at 3.5 degree angle of attack">
       <img src="assets/img/simscale-planing.png" alt="SimScale fluid dynamics simulation of the rear planing surface">
+    </div>
+  </article>
+
+  <p class="project-group-label project-group-label-spaced">Research Project</p>
+  <article class="project project-full skyweaver">
+    <div class="project-text">
+      <h3>Skyweaver &mdash; Tethered Twin-Aircraft Heavy Lift</h3>
+      <p class="project-tag">MATLAB &middot; 6-DOF Simulation &middot; Guidance &amp; Control</p>
+      <p>
+        Skyweaver is a heavy-lift concept in which two tethered fixed-wing aircraft orbit a
+        shared payload, acting as one large, lightly-loaded rotor &mdash; targeting the 4:1
+        payload-to-weight goal from DARPA's 2026 Lift Challenge that no entrant met. I built a
+        nonlinear 6-DOF MATLAB simulation of the full system, using NASA FASER's real
+        wind-tunnel-measured airframe data, then designed and compared a cascaded PID autopilot
+        against a rotating-frame LQR. Result: sizing the tether length to each payload, rather
+        than flying a fixed rope, extends the usable envelope from a ~25&ndash;30 kg trim-limited
+        cutoff out to 45 kg, with the LQR holding control surfaces near-unsaturated across most
+        of that range while the PID saturates up to 90% at the top end.
+      </p>
+    </div>
+    <div class="project-media skyweaver-media">
+      <figure>
+        <video src="assets/video/mission_450_C1.mp4" autoplay muted loop playsinline controls></video>
+        <figcaption>Full mission &mdash; takeoff, 450 m transit and landing.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/skyweaver-envelope.png" alt="Speed-versus-payload envelope for the PID and LQR controllers with fixed vs. sized rope length, plus control-surface authority margin and airframe-to-system speed ratio">
+        <figcaption>Fixed-rope vs. sized-rope envelope for both controllers, out to 45 kg. Sizing the tether to the payload removes the old trim cutoff near 28 kg; the LQR keeps control-surface saturation near zero across most of the range where the PID does not.</figcaption>
+      </figure>
     </div>
   </article>
 
