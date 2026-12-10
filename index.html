@@ -31,7 +31,7 @@
   <ul class="skill-tags">
     <li>SolidWorks</li><li>Fusion 360</li><li>Creo</li><li>CNC Mill</li><li>Manual Lathe &amp; Mill</li>
     <li>3D Printing</li><li>SimScale</li><li>XFoil</li><li>MATLAB</li><li>Mathematica</li>
-    <li>C++</li><li>Java</li><li>Python</li>
+    <li>Java</li><li>Python</li>
   </ul>
 
   <div class="hero-links">
@@ -55,7 +55,7 @@
         <ul>
           <li>Engineered control algorithms for a 5-actuator pneumatic reaction system using an Arduino-to-Pixhawk passthrough via Mission Planner, proving hover stability and characterizing the platform's operational envelope.</li>
           <li>Authored comprehensive flight test plans and safety checklists to govern a VTOL test flight campaign, establishing risk-mitigated procedures for tethered hover, envelope expansion, and full wing-borne transitions.</li>
-          <li>Engineered and executed experimental test plans to evaluate a proprietary ejector-based propulsion system, mapping the physical impact of supply manifold pressures and flow rates, and how ground-effect impacts thrust generation through the use of FUTEX load cells.</li>
+          <li>Engineered and executed experimental test plans to evaluate a proprietary ejector-based propulsion system, mapping the physical impact of supply manifold pressures and flow rates, and how ground-effect impacts thrust generation through the use of FUTEK load cells.</li>
         </ul>
       </div>
     </article>
@@ -125,25 +125,20 @@
   <article class="project project-full">
     <div class="project-text">
       <h3>Osprey &mdash; Autonomous USV Rudder Sizing &amp; Control</h3>
-      <p class="project-tag">MATLAB &middot; Monte Carlo &middot; Rudder &amp; Powertrain Sizing</p>
+      <p class="project-tag">Simulation &middot; Autopilot &middot; Rudder &amp; Powertrain Sizing</p>
       <p>
         I'm leading the revival of Osprey, a 7 ft, 97 lb autonomous electric catamaran designed for
         80 mph that races in the Autonomy division of the Promoting Electric Propulsion
         competition. I built a 3-DOF maneuvering simulation and gain-scheduled autopilot that hold
-        up under &plusmn;5&times; uncertainty in the hull's hydrodynamics, and a 120-draw Monte Carlo
-        sweep showed the rudder should be sized by span rather than area, which buys 5.4&times; the
-        control authority. I also traced the boat's underperformance to propeller loading rather
+        up under &plusmn;5&times; uncertainty in the hull's hydrodynamics, and used them to size the
+        rudder. I also traced the boat's underperformance to propeller loading rather
         than its correctly sized 16 kW powertrain.
       </p>
     </div>
     <div class="project-media skyweaver-media">
       <figure>
-        <img src="assets/img/osprey-rudder-authority.png" alt="Rudder control authority vs deflection across speeds, and the cavitation-number ceiling vs forward speed">
-        <figcaption>Rudder yaw authority collapses at ventilation onset (left), and the cavitation number falls below the model's validity limit near 20 m/s (right).</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/img/osprey-monte-carlo.png" alt="Monte Carlo robustness CDF across 120 draws for three rudder spans, plus authority-vs-performance and sensitivity to failure">
-        <figcaption>120-draw Monte Carlo across the hull-derivative uncertainty: a longer rudder span cuts saturation and raises the pass rate, but no span tested reaches the 95% target.</figcaption>
+        <img src="assets/img/osprey-on-water.jpg" alt="Osprey, a black carbon fiber catamaran, running on the water and throwing spray behind it">
+        <figcaption>Osprey, a 7 ft carbon fiber catamaran, on the water.</figcaption>
       </figure>
       <figure>
         <img class="narrow" src="assets/img/osprey-rudder-photo.jpg" alt="Rudder mount and steering servo linkage installed under Osprey's carbon hull">
@@ -154,7 +149,7 @@
 
   <p class="project-group-label project-group-label-spaced">Boat Projects &middot; Princeton Electric Speedboating Team</p>
   <p class="project-group-intro">
-    From August 2024 to May 2025, I led the club's manned boats — first as Mechanical Lead of a
+    From August 2024 to May 2026, I led the club's manned boats — first as Mechanical Lead of a
     5-person design team, then as Engineering Team Lead directing all 30 across both boats — for
     the Promoting Electric Propulsion (PEP) Competition: 1st place Planing Design (46 MPH top
     speed), 3rd Over the Horizon, 4th Displacement, and 3rd in the 2025 displacement division.
@@ -232,10 +227,10 @@
       <h3>Winter Break Drone Project</h3>
       <p class="project-tag">3D Printing &middot; Fixed-Wing RC</p>
       <p>
-        Designed, 3D-printed, and assembled a small electric fixed-wing flying wing from scratch —
-        sourcing components to spec, managing CG placement through iterative flight testing, and
-        setting up elevons and trim for stable flight. Hands-on work with lightweight PLA, PETG,
-        and PLA+ for airframe parts.
+        3D printed and assembled a small electric fixed-wing flying wing from scratch, sourcing
+        components to spec, managing CG placement through iterative flight testing, and setting up
+        elevons and trim for stable flight. Hands-on work with lightweight PLA, PETG, and PLA+ for
+        airframe parts.
       </p>
     </div>
     <div class="project-media project-gallery">
@@ -249,11 +244,9 @@
       <h3>Motor and Propeller Drone Sizing Calculator</h3>
       <p class="project-tag">Web Tool &middot; Propulsion Sizing</p>
       <p>
-        Replaced trial-and-error propulsion component selection with a searchable design space,
-        evaluating propeller, motor, ESC, and battery combinations against mission requirements
-        for thrust, endurance, and range. Scores every candidate on measured UIUC wind-tunnel and
-        DriveCalc dynamometer data rather than manufacturer claims or analytic approximations,
-        eliminating the optimism bias that drives late-stage performance shortfalls.
+        A web tool to help with component selection, searching propeller, motor, ESC, and battery
+        combinations that meet thrust, endurance, and range requirements. It scores every option on
+        measured UIUC wind tunnel and DriveCalc motor data instead of manufacturer claims.
       </p>
       <a class="btn btn-primary" href="thrust-bench/">Open the tool &rarr;</a>
     </div>
